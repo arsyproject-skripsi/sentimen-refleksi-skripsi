@@ -1,0 +1,221 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Form Refleksi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+      body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #eef2f6;
+        margin: 0;
+      }
+
+      .header {
+        background: linear-gradient(90deg, #4f79a7, #3f6fa5);
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 20px;
+      }
+
+      .container {
+        max-width: 650px;
+        margin: 30px auto;
+        padding: 15px;
+      }
+
+      .card {
+        background: #f7f9fc;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      label {
+        font-weight: 600;
+        color: #444;
+      }
+
+      /* 🔴 WAJIB (ASTERISK) */
+      .required {
+        color: red;
+        font-weight: bold;
+        margin-left: 3px;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid #dcdfe6;
+        margin-bottom: 15px;
+        font-size: 14px;
+        box-sizing: border-box;
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #4f79a7;
+        box-shadow: 0 0 5px rgba(79, 121, 167, 0.3);
+      }
+
+      textarea {
+        resize: vertical;
+      }
+
+      .error-box {
+        background: #ffdede;
+        color: #c62828;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
+
+      .info-box {
+        background: #eef4fb;
+        border-left: 5px solid #4f79a7;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        color: #444;
+        line-height: 1.7;
+      }
+
+      .info-box h3 {
+        margin-top: 0;
+        color: #3f6fa5;
+      }
+
+      .info-box ul {
+        padding-left: 20px;
+        margin-bottom: 0;
+      }
+
+      .btn {
+        display: block;
+        width: 60%;
+        margin: 20px auto;
+        padding: 14px;
+        background: linear-gradient(90deg, #5b86c2, #3f6fa5);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+
+      .btn:hover {
+        opacity: 0.9;
+      }
+
+      .note {
+        font-size: 13px;
+        color: #666;
+        margin-top: -8px;
+        margin-bottom: 15px;
+      }
+
+      @media (max-width: 600px) {
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="header">📘 FORM REFLEKSI HARIAN MAHASISWA</div>
+
+    <div class="container">
+      <div class="card">
+        <!-- PETUNJUK -->
+        <div class="info-box">
+          <h3>Petunjuk Pengisian Refleksi Harian</h3>
+          <ul>
+            <li>
+              Tuliskan refleksi harian sesuai dengan kondisi, pengalaman, dan
+              perasaan yang Anda alami hari ini.
+            </li>
+            <li>Gunakan bahasa Indonesia yang baik dan mudah dipahami.</li>
+            <li>
+              Anda dapat menceritakan aktivitas, kendala, tekanan, atau hal-hal
+              yang dirasakan selama proses perkuliahan maupun pengerjaan
+              skripsi.
+            </li>
+            <li>
+              Tidak ada jawaban benar atau salah, isilah dengan jujur sesuai
+              kondisi yang dialami.
+            </li>
+            <li>
+              Hindari penggunaan singkatan berlebihan atau bahasa yang sulit
+              dipahami.
+            </li>
+          </ul>
+        </div>
+
+        <!-- ERROR -->
+        {% if error %}
+        <div class="error-box">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <form action="/submit" method="POST">
+          <!-- KODE -->
+          <label>
+            Kode Responden
+            <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            name="kode"
+            value="{{ kode or '' }}"
+            oninput="this.value = this.value.toUpperCase()"
+            placeholder="Contoh: MH01"
+            required
+          />
+
+          <!-- TANGGAL -->
+          <label>
+            Tanggal
+            <span class="required">*</span>
+          </label>
+
+          <input
+            type="date"
+            name="tanggal"
+            value="{{ tanggal or '' }}"
+            required
+          />
+
+          <!-- REFLEKSI -->
+          <label>
+            Refleksi Harian
+            <span class="required">*</span>
+          </label>
+
+          <textarea
+            name="isi"
+            rows="6"
+            maxlength="1000"
+            placeholder="Contoh: Hari ini saya merasa sedikit prustasi karena banyak yang harus di revisi..."
+            required
+          >
+{{ isi or '' }}</textarea
+          >
+
+          <div class="note">Maksimal 1000 karakter.</div>
+
+          <!-- BUTTON -->
+          <button type="submit" class="btn">Kirim Refleksi</button>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Data Berhasil Dikirim</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+      body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #eef2f6;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        padding: 15px;
+      }
+
+      .card {
+        background: white;
+        padding: 40px 30px;
+        border-radius: 14px;
+        text-align: center;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+        width: 100%;
+        max-width: 460px;
+      }
+
+      .icon {
+        font-size: 55px;
+        margin-bottom: 15px;
+        color: #3f6fa5;
+      }
+
+      h2 {
+        color: #3f6fa5;
+        margin-bottom: 15px;
+        font-size: 28px;
+      }
+
+      p {
+        color: #555;
+        line-height: 1.7;
+        margin-bottom: 10px;
+        font-size: 15px;
+      }
+
+      .button-group {
+        margin-top: 30px;
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 12px 22px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.3s;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-primary {
+        background: linear-gradient(90deg, #5b86c2, #3f6fa5);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        opacity: 0.9;
+      }
+
+      .btn-secondary {
+        background: #e7edf5;
+        color: #3f6fa5;
+      }
+
+      .btn-secondary:hover {
+        background: #d8e3f0;
+      }
+
+      @media (max-width: 500px) {
+        .button-group {
+          flex-direction: column;
+        }
+
+        .btn {
+          width: 100%;
+          box-sizing: border-box;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="card">
+      <div class="icon">✔</div>
+
+      <h2>Data Berhasil Dikirim</h2>
+
+      <p>
+        Terima kasih, refleksi harian Anda telah berhasil disimpan ke dalam
+        sistem.
+      </p>
+
+      <p>Data yang diberikan akan digunakan untuk kebutuhan penelitian.</p>
+
+      <div class="button-group">
+        <!-- KEMBALI KE FORM -->
+        <a href="/" class="btn btn-primary"> Isi Refleksi Baru </a>
+
+        <!-- EDIT / KEMBALI -->
+        <button onclick="history.back()" class="btn btn-secondary">
+          Periksa Kembali
+        </button>
+      </div>
+    </div>
+  </body>
+</html>

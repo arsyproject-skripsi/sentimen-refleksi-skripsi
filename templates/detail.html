@@ -1,0 +1,177 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Detail Analisis</title>
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: #f5f6fa;
+      }
+
+      .card {
+        border-radius: 12px;
+      }
+
+      .badge {
+        font-size: 14px;
+      }
+
+      .refleksi-box {
+        background: #fff;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+      }
+
+      .dominant {
+        font-size: 28px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container mt-4">
+      <!-- ================= HEADER ================= -->
+      <h3 class="mb-3">📊 Detail Analisis Mahasiswa</h3>
+
+      <div class="card p-3 mb-4">
+        <h5>Kode Responden: <b>{{ kode }}</b></h5>
+      </div>
+
+      <!-- ================= DATA REFLEKSI ================= -->
+      <div class="card p-3 mb-4">
+        <h5 class="mb-3">📄 Riwayat Refleksi</h5>
+
+        {% for row in data %}
+        <div class="mb-3 refleksi-box">
+          <b>Tanggal:</b> {{ row[0] }} <br /><br />
+
+          <b>Isi:</b><br />
+          {{ row[1] }} <br /><br />
+
+          <b>Sentimen:</b>
+          {% if row[2] == 'Positif' %}
+          <span class="badge bg-success">Positif</span>
+          {% elif row[2] == 'Negatif' %}
+          <span class="badge bg-danger">Negatif</span>
+          {% else %}
+          <span class="badge bg-secondary">Netral</span>
+          {% endif %}
+
+          <br /><br />
+
+          <b>Skor:</b> {{ row[3] }}
+
+          <br /><br />
+
+          <b>Solusi:</b><br />
+          <span style="color: #555">{{ row[4] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- ================= ANALISIS ================= -->
+      <div class="row">
+        <!-- DISTRIBUSI -->
+        <div class="col-md-6">
+          <div class="card p-3 mb-4">
+            <h5>📊 Distribusi Sentimen</h5>
+
+            {% set total = distribusi['Positif'] + distribusi['Negatif'] +
+            distribusi['Netral'] %} {% if total > 0 %} {% set p_pos =
+            (distribusi['Positif'] / total * 100) | round(1) %} {% set p_neg =
+            (distribusi['Negatif'] / total * 100) | round(1) %} {% set p_net =
+            (distribusi['Netral'] / total * 100) | round(1) %} {% else %} {% set
+            p_pos = 0 %} {% set p_neg = 0 %} {% set p_net = 0 %} {% endif %}
+
+            <p>Positif: {{ distribusi['Positif'] }} ({{ p_pos }}%)</p>
+            <p>Negatif: {{ distribusi['Negatif'] }} ({{ p_neg }}%)</p>
+            <p>Netral: {{ distribusi['Netral'] }} ({{ p_net }}%)</p>
+
+            <!-- PROGRESS BAR -->
+            <div class="progress mb-2">
+              <div class="progress-bar bg-success" style="width: {{ p_pos }}%">
+                {{ p_pos }}%
+              </div>
+            </div>
+
+            <div class="progress mb-2">
+              <div class="progress-bar bg-danger" style="width: {{ p_neg }}%">
+                {{ p_neg }}%
+              </div>
+            </div>
+
+            <div class="progress mb-2">
+              <div
+                class="progress-bar bg-secondary"
+                style="width: {{ p_net }}%"
+              >
+                {{ p_net }}%
+              </div>
+            </div>
+
+            <!-- INSIGHT -->
+            <hr />
+            <h6>🧠 Insight:</h6>
+
+            {% if dominan == 'Negatif' %}
+            <p>
+              Mahasiswa cenderung mengalami tekanan emosional seperti stres,
+              kelelahan, atau beban akademik.
+            </p>
+            {% elif dominan == 'Positif' %}
+            <p>
+              Mahasiswa menunjukkan kondisi emosional yang baik dan stabil dalam
+              menjalani aktivitas.
+            </p>
+            {% else %}
+            <p>
+              Kondisi emosional mahasiswa cenderung stabil tanpa dominasi emosi
+              tertentu.
+            </p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- WORDCLOUD -->
+        <div class="col-md-6">
+          <div class="card p-3 mb-4 text-center">
+            <h5>☁️ Word Cloud</h5>
+
+            <!-- 🔥 EMOSI DOMINAN BESAR -->
+            {% if dominan == 'Negatif' %}
+            <div class="dominant text-danger">NEGATIF</div>
+            {% elif dominan == 'Positif' %}
+            <div class="dominant text-success">POSITIF</div>
+            {% else %}
+            <div class="dominant text-secondary">NETRAL</div>
+            {% endif %}
+
+            <hr />
+
+            {% if wordcloud %}
+            <img
+              src="data:image/png;base64,{{ wordcloud }}"
+              class="img-fluid"
+            />
+            {% else %}
+            <p>Tidak ada data untuk wordcloud</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= KEMBALI ================= -->
+      <div class="text-center">
+        <a href="/dashboard" class="btn btn-primary">⬅ Kembali ke Dashboard</a>
+      </div>
+    </div>
+  </body>
+</html>
