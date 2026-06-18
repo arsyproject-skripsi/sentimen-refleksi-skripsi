@@ -140,22 +140,27 @@
           <h3>Petunjuk Pengisian Refleksi Harian</h3>
           <ul>
             <li>
-              Tuliskan refleksi harian sesuai dengan kondisi, pengalaman, dan
-              perasaan yang Anda alami hari ini.
+              Tuliskan refleksi mengenai pengalaman, aktivitas, serta perasaan
+              yang Anda alami selama proses penyusunan skripsi pada hari ini.
             </li>
-            <li>Gunakan bahasa Indonesia yang baik dan mudah dipahami.</li>
+            <li>Gunakan bahasa Indonesia yang jelas dan mudah dipahami.</li>
             <li>
-              Anda dapat menceritakan aktivitas, kendala, tekanan, atau hal-hal
-              yang dirasakan selama proses perkuliahan maupun pengerjaan
-              skripsi.
-            </li>
-            <li>
-              Tidak ada jawaban benar atau salah, isilah dengan jujur sesuai
-              kondisi yang dialami.
+              Anda dapat menceritakan perkembangan penyusunan skripsi, kendala,
+              tekanan, maupun pengalaman yang dialami pada hari tersebut.
             </li>
             <li>
-              Hindari penggunaan singkatan berlebihan atau bahasa yang sulit
-              dipahami.
+              Tidak ada jawaban benar atau salah. Isilah refleksi secara jujur
+              sesuai dengan kondisi yang Anda alami.
+            </li>
+            <li>
+              Hindari penggunaan singkatan yang berlebihan, bahasa yang sulit
+              dipahami, atau penulisan yang tidak jelas.
+            </li>
+            <li>
+              Data refleksi yang Anda berikan akan diproses dan dianalisis
+              secara otomatis menggunakan model Indonesian RoBERTa untuk
+              keperluan penelitian. Seluruh data yang anda diberikan akan dijaga
+              kerahasiaannya.
             </li>
           </ul>
         </div>
@@ -177,7 +182,7 @@
             name="kode"
             value="{{ kode or '' }}"
             oninput="this.value = this.value.toUpperCase()"
-            placeholder="Contoh: MH01"
+            placeholder="Contoh: MHS01"
             required
           />
 
@@ -204,7 +209,7 @@
             name="isi"
             rows="6"
             maxlength="1000"
-            placeholder="Contoh: Hari ini saya merasa sedikit prustasi karena banyak yang harus di revisi..."
+            placeholder="Contoh: Hari ini jujur terasa cukup melelahkan. Saya sempat merasa stres dan sedikit down karena revisi masih terasa banyak sementara energi mulai berkurang..."
             required
           >
 {{ isi or '' }}</textarea
@@ -217,5 +222,17 @@
         </form>
       </div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {% if error %}
+    <script>
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: '{{ error }}',
+        confirmButtonText: 'OK',
+        confirmButtonColor: '#3085d6',
+      });
+    </script>
+    {% endif %}
   </body>
 </html>

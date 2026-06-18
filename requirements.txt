@@ -2,4 +2,5 @@ flask
 mysql-connector-python
 transformers
 torch
+sentencepiece
 gunicorn

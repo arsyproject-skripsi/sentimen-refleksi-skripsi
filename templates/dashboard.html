@@ -1,273 +1,1319 @@
 <!doctype html>
 <html>
-<head>
-  <title>Dashboard Sentimen</title>
+  <head>
+    <title>Dashboard Sentimen</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-  <style>
-    body { background: #f5f6fa; }
+    <style>
+  body {
+    background: #f5f6fa;
+  }
 
-    .card {
-      border-radius: 12px;
-      transition: 0.2s;
-    }
+  .card {
+    border-radius: 12px;
+    transition: 0.2s;
+  }
 
-    .card:hover { transform: translateY(-3px); }
+  .card:hover {
+    transform: translateY(-3px);
+  }
 
-    .solusi {
-      max-width: 250px;
-      font-size: 14px;
-    }
+  .solusi {
+    max-width: 250px;
+    font-size: 14px;
+  }
 
-    tr:hover {
-      background: #eef2f7;
-      cursor: pointer;
-    }
+  tr:hover {
+    background: #eef2f7;
+    cursor: pointer;
+  }
 
-    .insight-box {
-      background: #e9f7ef;
-      border-left: 6px solid #28a745;
-      padding: 15px;
-      border-radius: 10px;
-    }
-  </style>
-</head>
+  .insight-box {
+    background: #e9f7ef;
+    border-left: 6px solid #28a745;
+    padding: 15px;
+    border-radius: 10px;
+  }
 
-<body>
-<div class="container mt-4">
+  /* CHART AWAL (BELUM PILIH FILTER) */
+  .chart-kecil {
+    min-height: 260px;
+  }
 
-  <h3 class="text-center mb-4">📊 Dashboard Analisis Sentimen</h3>
+  .chart-kecil canvas {
+    max-height: 150px !important;
+  }
 
-  <!-- FILTER -->
-  <form method="GET" class="row mb-4">
+  /* CHART NORMAL */
+  .card canvas {
+    max-height: 280px;
+  }
 
-    <div class="col-md-4">
-      <label>Mahasiswa</label>
-      <select name="kode" class="form-control">
-        <option value="">Semua</option>
-        {% for k in list_kode %}
-        <option value="{{ k }}" {% if selected_kode|default('') == k %}selected{% endif %}>
+  .table-responsive{
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table{
+    min-width: 1300px;
+}
+
+</style>
+  </head>
+
+  <body>
+
+    <div class="container mt-4">
+
+      <!-- HEADER -->
+      <div class="text-center mb-5">
+
+       <h1 class="fw-bold display-6 text-dark">
+
+        {% if selected_kode and selected_minggu %}
+          📊 Hasil Analisis Sentimen
+        {% else %}
+          📊 Dashboard Analisis Sentimen
+        {% endif %}
+
+      </h1>
+
+      </div>
+
+      
+
+    <!-- FILTER -->
+<form method="GET" class="row mb-4">
+
+  <!-- MAHASISWA -->
+<div class="col-md-4">
+
+  <label>Mahasiswa</label>
+
+  {% if responden %}
+
+  <input
+      type="text"
+      class="form-control"
+      value="{{ selected_kode }}"
+      readonly
+  >
+
+  <input
+      type="hidden"
+      name="kode"
+      value="{{ selected_kode }}"
+  >
+
+  {% else %}
+
+  <select
+      name="kode"
+      id="kodeSelect"
+      class="form-control"
+  >
+
+      <option
+          value=""
+          disabled
+          hidden
+          {% if selected_kode|default('') == '' %}
+          selected
+          {% endif %}
+      >
+          Pilih Mahasiswa
+      </option>
+
+      <option
+          value="semua"
+          {% if selected_kode == 'semua' %}
+          selected
+          {% endif %}
+      >
+          Semua Mahasiswa
+      </option>
+
+      {% for k in list_kode %}
+      <option
+          value="{{ k }}"
+          {% if selected_kode == k %}
+          selected
+          {% endif %}
+      >
           {{ k }}
-        </option>
-        {% endfor %}
-      </select>
-    </div>
+      </option>
+      {% endfor %}
 
-    <div class="col-md-4">
-      <label>Periode</label>
-      <select name="minggu" class="form-control">
-        <option value="bulan" {% if selected_minggu == 'bulan' or not selected_minggu %}selected{% endif %}>
-          Bulan Maret
-        </option>
-        <option value="9" {% if selected_minggu == '9' %}selected{% endif %}>Minggu 1 (1–7)</option>
-        <option value="10" {% if selected_minggu == '10' %}selected{% endif %}>Minggu 2 (8–14)</option>
-        <option value="11" {% if selected_minggu == '11' %}selected{% endif %}>Minggu 3 (15–21)</option>
-        <option value="12" {% if selected_minggu == '12' %}selected{% endif %}>Minggu 4 (22–31)</option>
-      </select>
-    </div>
+  </select>
 
-    <div class="col-md-4 d-flex align-items-end">
-      <button class="btn btn-primary w-100">Terapkan Filter</button>
-    </div>
-
-  </form>
-
-  <!-- CARD -->
-  <div class="row text-center mb-4">
-    <div class="col-md-3"><div class="card p-3"><h6>Total</h6><h4>{{ total_refleksi }}</h4></div></div>
-    <div class="col-md-3"><div class="card p-3"><h6>Positif</h6><h4>{{ total.Positif }}</h4></div></div>
-    <div class="col-md-3"><div class="card p-3"><h6>Negatif</h6><h4>{{ total.Negatif }}</h4></div></div>
-    <div class="col-md-3"><div class="card p-3"><h6>Netral</h6><h4>{{ total.Netral }}</h4></div></div>
-  </div>
-
-  <!-- INSIGHT -->
-  {% if insight %}
-  <div class="insight-box mb-4">
-    <b>Insight:</b> {{ insight }}
-  </div>
   {% endif %}
 
-  <!-- CHART -->
-  <div class="row mb-4">
+</div>
 
-    <!-- PIE -->
-    <div class="col-md-4">
-      <div class="card p-3">
-        <h6 class="text-center">Komposisi Sentimen</h6>
-        <canvas id="chartTotal"></canvas>
+  <!-- PERIODE -->
+  <div class="col-md-4">
+
+    <label>Periode</label>
+
+    <select
+      name="minggu"
+      id="mingguSelect"
+      class="form-control"
+    >
+    </select>
+
+  </div>
+
+  <!-- BUTTON -->
+  <div class="col-md-4 d-flex align-items-end mt-3">
+
+    <button class="btn btn-primary w-100">
+      Tampilkan Analisis
+    </button>
+
+  </div>
+
+</form>
+
+{% if selected_kode and selected_minggu %}
+
+<!-- CARD ANALISIS -->
+<div class="row text-center mb-4">
+
+  <div class="col-md-3 mb-3">
+    <div class="card border-0 shadow-sm p-4 h-100">
+      <div class="mb-2 text-secondary fs-2">
+        📄
       </div>
+
+      <h6 class="text-muted">
+        Total Refleksi
+      </h6>
+
+      <h2 class="fw-bold text-dark">
+        {{ total_refleksi }}
+      </h2>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-3">
+    <div class="card border-0 shadow-sm p-4 h-100"
+      style="background:#EAF7EE;">
+
+      <h6 class="fw-semibold text-success">
+        Sentimen Positif
+      </h6>
+
+      <h2 class="fw-bold text-success">
+        {{ total.Positif }}
+      </h2>
+
+      <small class="text-muted">
+        Refleksi dengan kecenderungan positif
+      </small>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-3">
+    <div class="card border-0 shadow-sm p-4 h-100"
+      style="background:#FCEDED;">
+
+      <h6 class="fw-semibold text-danger">
+        Sentimen Negatif
+      </h6>
+
+      <h2 class="fw-bold text-danger">
+        {{ total.Negatif }}
+      </h2>
+
+      <small class="text-muted">
+        Refleksi dengan kecenderungan negatif
+      </small>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-3">
+    <div class="card border-0 shadow-sm p-4 h-100"
+      style="background:#F1F3F5;">
+
+      <h6 class="fw-semibold text-secondary">
+        Sentimen Netral
+      </h6>
+
+      <h2 class="fw-bold text-secondary">
+        {{ total.Netral }}
+      </h2>
+
+      <small class="text-muted">
+        Refleksi dengan kecenderungan netral
+      </small>
+    </div>
+  </div>
+
+</div>
+
+{% if minimal_data %}
+<!-- INSIGHT ANALISIS -->
+<div class="mt-4 p-3 rounded shadow-sm"
+     style="
+        background:#f8fafc;
+        border-left:5px solid #0d6efd;
+     ">
+
+    <div class="d-flex align-items-center mb-2">
+
+        <small class="fw-bold text-primary">
+
+            💡 Insight Analisis
+
+        </small>
+
+        {% if selected_minggu == "bulan" %}
+
+        <span class="badge ms-2
+            {% if warna_risiko == 'success' %}
+                bg-success
+            {% elif warna_risiko == 'warning' %}
+                bg-warning text-dark
+            {% else %}
+                bg-danger
+            {% endif %}">
+
+            Risiko:
+            {{ indikasi_risiko }}
+
+        </span>
+
+        {% endif %}
+
     </div>
 
-    <!-- CHART UTAMA -->
-    <div class="col-md-8">
-      <div class="card p-3">
+    <p class="mb-2"
+       style="
+            text-align: justify;
+            line-height: 1.8;
+       ">
 
-        <h6 class="text-center">
-          {% if selected_kode %}
-            {{ selected_kode }} -
-          {% else %}
-            Semua Mahasiswa -
-          {% endif %}
+        {{ insight }}
 
-          {% if not selected_kode %}
-            Tren Sentimen Bulan Maret
-          {% elif selected_minggu == '9' %}
-            Tren Sentimen Minggu 1 (1–7)
-          {% elif selected_minggu == '10' %}
-            Tren Sentimen Minggu 2 (8–14)
-          {% elif selected_minggu == '11' %}
-            Tren Sentimen Minggu 3 (15–21)
-          {% elif selected_minggu == '12' %}
-            Tren Sentimen Minggu 4 (22–31)
-          {% else %}
-            Tren Sentimen Bulan Maret
-          {% endif %}
-        </h6>
+    </p>
 
-        <canvas id="chartHarian"></canvas>
+    {% if selected_minggu == "bulan" %}
+
+    <small class="text-muted">
+
+        Berdasarkan kecenderungan hasil analisis sentimen selama
+        periode pengamatan bulanan, sistem mengategorikan kondisi
+        ini ke dalam <strong>{{ indikasi_risiko }}</strong>.
+        Hasil ini merupakan bentuk deteksi dini berbasis analisis
+        sentimen menggunakan <strong>Indonesian RoBERTa</strong>
+        dan tidak dimaksudkan sebagai diagnosis klinis kesehatan
+        mental.
+
+    </small>
+
+    {% endif %}
+
+</div>
+
+{% if selected_minggu == "bulan" %}
+
+<!-- SARAN TINDAK LANJUT -->
+<div class="mt-4 mb-4 p-3 rounded shadow-sm"
+    style="
+        background:#f8fafc;
+        border-left:5px solid
+        {% if warna_risiko == 'success' %}
+            #198754
+        {% elif warna_risiko == 'warning' %}
+            #ffc107
+        {% else %}
+            #dc3545
+        {% endif %};
+    ">
+
+  <small
+      class="
+      {% if warna_risiko == 'success' %}
+          text-success
+      {% elif warna_risiko == 'warning' %}
+          text-warning
+      {% else %}
+          text-danger
+      {% endif %}
+      fw-bold">
+
+      💡 Saran Tindak Lanjut
+
+  </small>
+
+    <p class="mb-0 mt-2"
+       style="
+            text-align: justify;
+            line-height: 1.8;
+       ">
+
+        {{ rekomendasi }}
+
+    </p>
+
+</div>
+
+{% endif %}
+
+<!-- CHART -->
+<div class="row mb-4 mt-3">
+
+  <!-- PIE -->
+  <div class="col-md-4 mb-3">
+
+    <div class="card p-4 shadow-sm border-0 rounded-4 h-100">
+
+      <h5 class="text-center mb-3">
+        Komposisi Sentimen
+      </h5>
+
+      <canvas id="chartTotal"></canvas>
+
+      {% if penjelasan_komposisi %}
+      <div class="mt-3 alert alert-light border rounded-4 text-start">
+        <b>Interpretasi:</b>
+        {{ penjelasan_komposisi }}
       </div>
+      {% endif %}
+
     </div>
 
   </div>
 
-  <!-- TABEL DETAIL -->
-  <div class="card p-3">
-    <h5>Detail Refleksi Mahasiswa</h5>
+  <!-- CHART UTAMA -->
+  <div class="col-md-8 mb-3">
 
-    <table class="table table-bordered text-center">
-      <thead class="table-dark">
+    <div class="card p-4 shadow-sm border-0 rounded-4 h-100">
+
+      <h5 class="text-center mb-3">
+
+        {% if selected_kode == 'semua' %}
+          Semua Mahasiswa -
+        {% else %}
+          {{ selected_kode }} -
+        {% endif %}
+
+        {% if selected_minggu == 'bulan' %}
+          Tren Sentimen Bulan Maret
+        {% elif selected_minggu == '9' %}
+          Tren Sentimen Minggu 1 (1–7)
+        {% elif selected_minggu == '10' %}
+          Tren Sentimen Minggu 2 (8–14)
+        {% elif selected_minggu == '11' %}
+          Tren Sentimen Minggu 3 (15–21)
+        {% elif selected_minggu == '12' %}
+          Tren Sentimen Minggu 4 (22–31)
+        {% endif %}
+
+      </h5>
+
+      <canvas id="chartHarian"></canvas>
+
+      {% if penjelasan_tren %}
+      <div class="mt-3 alert alert-light border rounded-4 text-start">
+        <b>Interpretasi:</b>
+        {{ penjelasan_tren }}
+      </div>
+      {% endif %}
+
+    </div>
+
+  </div>
+
+</div>
+{% endif %}
+
+{% if not minimal_data %}
+
+<div class="alert alert-warning shadow-sm mt-4">
+
+    <h5>📋 Data Belum Mencukupi</h5>
+
+    <p class="mb-2">
+        Refleksi harian yang tersedia belum memenuhi satu periode pengamatan mingguan. Hasil analisis perkembangan sentimen akan ditamplkan setelah tersedia minimal <b>7 refleksi harian</b>.
+    </p>
+
+    <p class="mb-0">
+        Saat ini sistem baru menerima
+        <b>{{ total_refleksi }}</b> refleksi.
+        Silakan lanjutkan pengisian refleksi harian agar hasil analisis
+        dapat ditampilkan.
+    </p>
+
+</div>
+
+{% endif %}
+
+
+<!-- KATA KUNCI EMOSIONAL -->
+<div class="card shadow-sm border-0 p-4 mb-4">
+
+    <h5 class="fw-bold mb-2">
+        📌 Indikator Emosi Terdeteksi
+    </h5>
+
+    <p class="text-muted mb-4">
+        Kata emosional yang teridentifikasi
+        berdasarkan hasil analisis teks refleksi
+        mahasiswa pada periode yang dipilih.
+    </p>
+
+    <div class="row">
+
+        <!-- POSITIF -->
+        <div class="col-md-4 mb-3">
+
+            <div class="card border-success shadow-sm h-100">
+
+                <div class="card-body text-center">
+
+                    <h6 class="fw-bold text-success mb-3">
+                        Sentimen Positif
+                    </h6>
+
+                    {% if kata_terdeteksi.positif %}
+
+                        {% for kata, jumlah in kata_terdeteksi.positif.items() %}
+
+                            <span class="badge bg-success p-2 m-1">
+                                {{ kata }}
+                            </span>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="text-muted mb-0">
+                            Tidak terdeteksi
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- NEGATIF -->
+        <div class="col-md-4 mb-3">
+
+            <div class="card border-danger shadow-sm h-100">
+
+                <div class="card-body text-center">
+
+                    <h6 class="fw-bold text-danger mb-3">
+                        Sentimen Negatif
+                    </h6>
+
+                    {% if kata_terdeteksi.negatif %}
+
+                        {% for kata, jumlah in kata_terdeteksi.negatif.items() %}
+
+                            <span class="badge bg-danger p-2 m-1">
+                                {{ kata }}
+                            </span>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="text-muted mb-0">
+                            Tidak terdeteksi
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- NETRAL -->
+        <div class="col-md-4 mb-3">
+
+            <div class="card border-secondary shadow-sm h-100">
+
+                <div class="card-body text-center">
+
+                    <h6 class="fw-bold text-secondary mb-3">
+                        Sentimen Netral
+                    </h6>
+
+                    {% if kata_terdeteksi.netral %}
+
+                        {% for kata, jumlah in kata_terdeteksi.netral.items() %}
+
+                            <span class="badge bg-secondary p-2 m-1">
+                                {{ kata }}
+                            </span>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="text-muted mb-0">
+                            Tidak terdeteksi
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div> 
+
+    </div> 
+</div>
+
+<!-- TABEL DETAIL -->
+<div class="card p-4 shadow-sm border-0 rounded-4 mb-4">
+
+  <h5 class="mb-3">
+    📋 Detail Refleksi Mahasiswa
+  </h5>
+
+  <div class="table-responsive">
+
+    <table class="table table-hover align-middle">
+
+      <thead class="table-dark text-center">
         <tr>
+          {% if selected_kode == "semua" %}
           <th>Kode</th>
+          {% endif %}
           <th>Tanggal</th>
+          <th>Teks Refleksi Asli</th>
+          <th>Teks Refleksi Bersih</th>
           <th>Sentimen</th>
-          <th>Skor</th>
           <th>Solusi</th>
         </tr>
       </thead>
 
       <tbody>
-        {% for d in data_responden %}
-        <tr>
-          <td><span class="btn btn-sm btn-primary">{{ d.kode }}</span></td>
 
-          <td>{{ d.tanggal }}</td>
+    {% for d in data_responden %}
 
-          <td>
+    <tr>
+
+        {% if selected_kode == "semua" %}
+        <td>
+            <span class="badge bg-primary">
+                {{ d.kode }}
+            </span>
+        </td>
+        {% endif %}
+
+        <td style="
+            min-width:120px;
+            white-space:nowrap;
+            text-align:center;
+        ">
+            {{ d.tanggal }}
+        </td>
+
+        <td style="min-width:280px;">
+            <div style="
+                max-height:180px;
+                overflow-y:auto;
+                text-align:justify;
+                padding:12px;
+                border-radius:10px;
+                background:#f8f9fa;
+                line-height:1.8;
+                font-size:14px;
+            ">
+
+                {{ d.refleksi }}
+
+            </div>
+        </td>
+
+        <td style="min-width:280px;">
+            <div style="
+                max-height:180px;
+                overflow-y:auto;
+                text-align:justify;
+                padding:12px;
+                border-radius:10px;
+                background:#eef6ff;
+                line-height:1.8;
+                font-size:14px;
+            ">
+
+                {{ d.hasil_preprocessing }}
+
+            </div>
+        </td>
+
+        <td>
+
             {% if d.sentimen == 'Positif' %}
-            <span class="badge bg-success">Positif</span>
-            {% elif d.sentimen == 'Negatif' %}
-            <span class="badge bg-danger">Negatif</span>
-            {% else %}
-            <span class="badge bg-secondary">Netral</span>
-            {% endif %}
-          </td>
 
-          <td>{{ d.skor }}</td>
-          <td class="solusi">{{ d.solusi }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
+                <span class="badge bg-success">
+                    Positif
+                </span>
+
+            {% elif d.sentimen == 'Negatif' %}
+
+                <span class="badge bg-danger">
+                    Negatif
+                </span>
+
+            {% else %}
+
+                <span class="badge bg-secondary">
+                    Netral
+                </span>
+
+            {% endif %}
+
+        </td>
+
+        <td style="width:180px;">
+
+            <div style="
+                max-width:180px;
+                text-align:left;
+                padding:10px;
+                border-radius:10px;
+                background:#fff8e6;
+                line-height:1.6;
+                font-size:14px;
+                word-break: break-word;
+            ">
+
+                {{ d.solusi }}
+
+            </div>
+
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+</tbody>
+
     </table>
+
   </div>
 
 </div>
 
+        {% if responden %}
+        <div class="text-center mt-4 mb-3">
+            <a href="/" class="btn btn-primary btn-lg px-5">
+                ✍️ Lanjut Isi Refleksi
+            </a>
+        </div>
+        {% endif %}
+
+{% else %}
+
+<!-- DASHBOARD AWAL -->
+<div class="card border-0 shadow-sm rounded-4 p-5 text-center mt-4">
+
+  <h2 class="fw-bold">
+    👋 Selamat Datang
+  </h2>
+
+  <p class="text-muted mt-3">
+    Sistem analisis sentimen refleksi harian mahasiswa
+    berbasis <b><i>NATURAL LANGUAGE PROCESSING</i></b> menggunakan model <b>Indonesian RoBERTa berbasis Transformer</b> untuk membantu memantau
+    kondisi emosional mahasiswa berdasarkan hasil
+    refleksi harian.
+  </p>
+
+  <div class="row mt-4">
+
+    <div class="col-md-4 mb-3">
+      <div class="card border-0 bg-light shadow-sm rounded-4 p-4 h-100">
+        <div style="font-size:40px;">👨‍🎓</div>
+        <h5 class="mt-3">Pilih Mahasiswa</h5>
+        <p class="text-muted mb-0">
+          Pilih seluruh mahasiswa
+          atau responden tertentu.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card border-0 bg-light shadow-sm rounded-4 p-4 h-100">
+        <div style="font-size:40px;">📅</div>
+        <h5 class="mt-3">Pilih Periode</h5>
+        <p class="text-muted mb-0">
+          Tentukan periode analisis
+          mingguan atau bulanan.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card border-0 bg-light shadow-sm rounded-4 p-4 h-100">
+        <div style="font-size:40px;">📈</div>
+        <h5 class="mt-3">Tampilkan Analisis</h5>
+        <p class="text-muted mb-0">
+          Sistem akan menampilkan
+          grafik dan insight analisis.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="alert alert-primary rounded-4 mt-4">
+    <b>📌 Informasi:</b>
+    Pilih mahasiswa dan periode analisis terlebih dahulu untuk menampilkan hasil analisis sentimen refleksi harian beserta visualisasi grafik dan interpretasi sistem.
+  </div>
+
+</div>
+
+{% endif %}
+
 <script>
-  const total = {{ total | tojson | safe }};
-  const harian = {{ harian | tojson | safe }};
-  const rangeHari = {{ range_hari | tojson | safe }};
-  const selectedKode = "{{ selected_kode }}";
 
-  // PIE
-  new Chart(document.getElementById('chartTotal'), {
-    type: 'pie',
-    data: {
-      labels: ['Positif','Negatif','Netral'],
-      datasets: [{
-        data: [total.Positif,total.Negatif,total.Netral],
-        backgroundColor: ['#28a745','#dc3545','#6c757d']
-      }]
-    }
-  });
+      // =========================
+      // DROPDOWN DINAMIS
+      // =========================
 
-  const ctx = document.getElementById('chartHarian');
+      const kodeSelect =
+        document.getElementById("kodeSelect");
 
-  if (!selectedKode) {
-    const mingguData = {
-      "Minggu 1": {Positif:0, Negatif:0, Netral:0},
-      "Minggu 2": {Positif:0, Negatif:0, Netral:0},
-      "Minggu 3": {Positif:0, Negatif:0, Netral:0},
-      "Minggu 4": {Positif:0, Negatif:0, Netral:0}
-    };
+      const mingguSelect =
+        document.getElementById("mingguSelect");
 
-    Object.keys(harian).forEach(h => {
-      const hari = parseInt(h);
-      let mingguLabel = "";
+      const selectedMinggu =
+        "{{ selected_minggu|default('') }}";
 
-      if (hari <= 7) mingguLabel = "Minggu 1";
-      else if (hari <= 14) mingguLabel = "Minggu 2";
-      else if (hari <= 21) mingguLabel = "Minggu 3";
-      else mingguLabel = "Minggu 4";
+      function updatePeriode(
+        firstLoad = false
+      ) {
 
-      const skor = harian[h];
+        let kode = "{{ selected_kode }}";
 
-      if (skor === 1) mingguData[mingguLabel].Positif++;
-      else if (skor === -1) mingguData[mingguLabel].Negatif++;
-      else mingguData[mingguLabel].Netral++;
-    });
-
-    const labels = Object.keys(mingguData);
-
-    new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: labels,
-        datasets: [
-          { label:'Positif', data: labels.map(l=>mingguData[l].Positif), backgroundColor:'#28a745' },
-          { label:'Negatif', data: labels.map(l=>mingguData[l].Negatif), backgroundColor:'#dc3545' },
-          { label:'Netral', data: labels.map(l=>mingguData[l].Netral), backgroundColor:'#6c757d' }
-        ]
-      }
-    });
-
-  } else {
-
-    const labelMap = {
-      "-1": "Negatif",
-      "0": "Netral",
-      "1": "Positif"
-    };
-
-    new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: rangeHari,
-        datasets: [{
-          label:'Kategori Sentimen Harian',
-          data: rangeHari.map(l => harian[l] || 0),
-          borderColor:'#007bff',
-          tension:0.4
-        }]
-      },
-      options: {
-        scales: {
-          y: {
-            min: -1,
-            max: 1,
-            ticks: {
-              callback: function(value) {
-                return labelMap[value];
-              }
+            if (kodeSelect) {
+                kode = kodeSelect.value;
             }
-          }
+
+        mingguSelect.innerHTML = "";
+
+        let html = `
+          <option value=""
+            disabled
+            selected
+            hidden>
+            Pilih Periode
+          </option>
+        `;
+
+        // =========================
+        // JIKA BELUM PILIH
+        // =========================
+        if (kode === "") {
+
+          mingguSelect.innerHTML =
+            html;
+
+          return;
+        }
+
+        // =========================
+        // JIKA SEMUA MAHASISWA
+        // =========================
+        if (kode === "semua") {
+
+          html += `
+            <option value="bulan">
+              Bulan Maret
+            </option>
+          `;
+        }
+
+        // =========================
+        // JIKA PILIH MAHASISWA
+        // =========================
+        else {
+
+          html += `
+
+            <option value="bulan">
+              Bulan Maret
+            </option>
+
+            <option value="9">
+              Minggu 1 (1–7)
+            </option>
+
+            <option value="10">
+              Minggu 2 (8–14)
+            </option>
+
+            <option value="11">
+              Minggu 3 (15–21)
+            </option>
+
+            <option value="12">
+              Minggu 4 (22–31)
+            </option>
+
+          `;
+        }
+
+        mingguSelect.innerHTML =
+          html;
+
+        // mempertahankan pilihan
+        if (
+          firstLoad &&
+          selectedMinggu
+        ) {
+
+          mingguSelect.value =
+            selectedMinggu;
         }
       }
-    });
 
-  }
-</script>
+      // pertama kali load
+      updatePeriode(true);
 
-</body>
+      // saat dropdown berubah
+      if (kodeSelect) {
+
+        kodeSelect.addEventListener(
+          "change",
+          function () {
+
+            mingguSelect.value = "";
+
+            updatePeriode(false);
+
+          }
+        );
+
+      }
+
+            // =========================
+            // DATA CHART
+            // =========================
+
+            const total = {{ total | tojson | safe }};
+
+            const harian = {{ harian | tojson | safe }};
+
+            const rangeHari = {{ range_hari | tojson | safe }};
+
+            const selectedKode = "{{ selected_kode }}";
+
+            // =========================
+            // PIE CHART
+            // =========================
+
+            new Chart(document.getElementById('chartTotal'), {
+
+              type: 'pie',
+
+              data: {
+
+                labels: [
+                  'Positif',
+                  'Negatif',
+                  'Netral'
+                ],
+
+                datasets: [{
+
+                  data: [
+                    total.Positif,
+                    total.Negatif,
+                    total.Netral
+                  ],
+
+                  backgroundColor: [
+                    '#28a745',
+                    '#dc3545',
+                    '#6c757d'
+                  ]
+
+                }]
+
+              }
+
+            });
+
+            // =========================
+            // CHART UTAMA
+            // =========================
+
+            const ctx = document.getElementById('chartHarian');
+
+            if (ctx) {
+
+                // =========================
+                // JIKA SEMUA MAHASISWA
+                // =========================
+                if (!selectedKode || selectedKode === "semua") {
+
+                    const mingguData = {
+                        "Minggu 1": {
+                            Positif: 0,
+                            Negatif: 0,
+                            Netral: 0
+                        },
+
+                        "Minggu 2": {
+                            Positif: 0,
+                            Negatif: 0,
+                            Netral: 0
+                        },
+
+                        "Minggu 3": {
+                            Positif: 0,
+                            Negatif: 0,
+                            Netral: 0
+                        },
+
+                        "Minggu 4": {
+                            Positif: 0,
+                            Negatif: 0,
+                            Netral: 0
+                        }
+                    };
+
+                    Object.keys(harian).forEach(h => {
+
+                        const hari = parseInt(h);
+
+                        let mingguLabel = "";
+
+                        if (hari <= 7)
+                            mingguLabel = "Minggu 1";
+
+                        else if (hari <= 14)
+                            mingguLabel = "Minggu 2";
+
+                        else if (hari <= 21)
+                            mingguLabel = "Minggu 3";
+
+                        else
+                            mingguLabel = "Minggu 4";
+
+                        const daftarSkor = harian[h] || [];
+
+                        daftarSkor.forEach(skor => {
+
+                            skor = Number(skor);
+
+                            if (skor === 1)
+                                mingguData[mingguLabel].Positif++;
+
+                            else if (skor === -1)
+                                mingguData[mingguLabel].Negatif++;
+
+                            else if (skor === 0)
+                                mingguData[mingguLabel].Netral++;
+
+                        });
+
+                    });
+
+                    const labels = Object.keys(mingguData);
+
+                    new Chart(ctx, {
+
+                        type: 'bar',
+
+                        data: {
+
+                            labels: labels,
+
+                            datasets: [
+
+                                {
+                                    label: 'Positif',
+                                    data: labels.map(
+                                        l => mingguData[l].Positif
+                                    ),
+                                    backgroundColor: '#28a745'
+                                },
+
+                                {
+                                    label: 'Netral',
+                                    data: labels.map(
+                                        l => mingguData[l].Netral
+                                    ),
+                                    backgroundColor: '#6c757d'
+                                },
+
+                                {
+                                    label: 'Negatif',
+                                    data: labels.map(
+                                        l => mingguData[l].Negatif
+                                    ),
+                                    backgroundColor: '#dc3545'
+                                }
+
+                            ]
+                        },
+
+                        options: {
+
+                            responsive: true,
+
+                            plugins: {
+
+                                title: {
+
+                                    display: true,
+
+                                    text: 'Distribusi Sentimen Mingguan'
+                                }
+                            },
+
+                            scales: {
+
+                                y: {
+
+                                    beginAtZero: true,
+
+                                    title: {
+
+                                        display: true,
+
+                                        text: 'Jumlah Refleksi'
+                                    }
+                                },
+
+                                x: {
+
+                                    title: {
+
+                                        display: true,
+
+                                        text: 'Periode Minggu'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+              // =========================
+              // JIKA MAHASISWA TERTENTU
+              // =========================
+              else {
+
+              // =========================
+              // JIKA BULANAN
+              // =========================
+              if ("{{ selected_minggu }}" === "bulan") {
+
+                  const mingguData = {
+
+                      "Minggu 1": {
+                          Positif: 0,
+                          Negatif: 0,
+                          Netral: 0
+                      },
+
+                      "Minggu 2": {
+                          Positif: 0,
+                          Negatif: 0,
+                          Netral: 0
+                      },
+
+                      "Minggu 3": {
+                          Positif: 0,
+                          Negatif: 0,
+                          Netral: 0
+                      },
+
+                      "Minggu 4": {
+                          Positif: 0,
+                          Negatif: 0,
+                          Netral: 0
+                      }
+                  };
+
+                  Object.keys(harian).forEach(h => {
+
+                      const hari = parseInt(h);
+                      let mingguLabel = "";
+
+                      if (hari <= 7)
+                          mingguLabel = "Minggu 1";
+
+                      else if (hari <= 14)
+                          mingguLabel = "Minggu 2";
+
+                      else if (hari <= 21)
+                          mingguLabel = "Minggu 3";
+
+                      else
+                          mingguLabel = "Minggu 4";
+
+                      const skor = Number(harian[h]);
+
+                      if (skor === 1)
+                          mingguData[mingguLabel].Positif++;
+
+                      else if (skor === -1)
+                          mingguData[mingguLabel].Negatif++;
+
+                      else
+                          mingguData[mingguLabel].Netral++;
+                  });
+
+                  const labels = Object.keys(mingguData);
+
+                  new Chart(ctx, {
+
+                      type: 'bar',
+
+                      data: {
+
+                          labels: labels,
+
+                          datasets: [
+
+                              {
+                                  label: 'Positif',
+                                  data: labels.map(
+                                      l => mingguData[l].Positif
+                                  ),
+                                  backgroundColor: '#28a745'
+                              },
+
+                              {
+                                  label: 'Netral',
+                                  data: labels.map(
+                                      l => mingguData[l].Netral
+                                  ),
+                                  backgroundColor: '#6c757d'
+                              },
+
+                              {
+                                  label: 'Negatif',
+                                  data: labels.map(
+                                      l => mingguData[l].Negatif
+                                  ),
+                                  backgroundColor: '#dc3545'
+                              }
+                          ]
+                      }
+                  });
+              }
+
+                  // =========================
+                  // JIKA MINGGUAN
+                  // =========================
+                  else {
+
+                      new Chart(ctx, {
+
+                          type: 'line',
+
+                          data: {
+
+                              labels: rangeHari,
+
+                              datasets: [{
+
+                                  label: 'Kategori Sentimen Harian',
+
+                                  data: rangeHari.map(l =>
+                                      Number(harian[l] || 0)
+                                  ),
+
+                                  borderColor: '#007bff',
+
+                                  borderWidth: 2,
+
+                                  stepped: true,
+
+                                  tension: 0,
+
+                                  pointRadius: 5,
+
+                                  pointHoverRadius: 7,
+
+                                  fill: false
+                              }]
+                          },
+
+                          options: {
+
+                              responsive: true,
+
+                              plugins: {
+
+                                  legend: {
+                                      position: 'top'
+                                  },
+
+                                  tooltip: {
+
+                                      callbacks: {
+
+                                          label: function(context) {
+
+                                              const labelMap = {
+                                                  "-1": "Negatif",
+                                                  "0": "Netral",
+                                                  "1": "Positif"
+                                              };
+
+                                              return (
+                                                  "Sentimen: " +
+                                                  labelMap[context.raw]
+                                              );
+                                          }
+                                      }
+                                  }
+                              },
+
+                              scales: {
+
+                                  y: {
+
+                                      min: -1,
+
+                                      max: 1,
+
+                                      ticks: {
+
+                                          callback: function(value) {
+
+                                              const labelMap = {
+                                                  "-1": "Negatif",
+                                                  "0": "Netral",
+                                                  "1": "Positif"
+                                              };
+
+                                              return labelMap[value];
+                                          }
+                                      }
+                                  }
+                              }
+                          }
+                      });
+                  }
+              }
+            }
+    </script>
+  </body>
 </html>
